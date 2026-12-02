@@ -1,353 +1,171 @@
 
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import {
   House,
+  UserRound,
   Mail,
-  Eye,
-  EyeOff,
-  LockKeyhole,
+  Phone,
+  ArrowRight,
 } from "lucide-react";
+import type { UserProfile } from "../types/UserProfile";
 
-type LoginData = {
-  email: string;
-  password: string;
+type UserProfileFormData = Pick<
+  UserProfile,
+  "email" | "name" | "phoneNumber"
+>;
+
+type UserProfileFormProps = {
+  onRegisterUserProfile: (data: UserProfileFormData) => void;
+  initialName?: string;
+  initialEmail?: string;
+  initialPhoneNumber?: string;
 };
 
-type RegisterData = {
-  email: string;
-  password: string;
-};
+export function UserProfileForm({
+  onRegisterUserProfile,
+  initialEmail,
+  initialName,
+  initialPhoneNumber,
+}: UserProfileFormProps) {
+  const [email, setEmail] = useState(initialEmail ?? "");
+  const [name, setName] = useState(initialName ?? "");
+  const [phoneNumber, setPhoneNumber] = useState(
+    initialPhoneNumber ?? ""
+  );
 
-type AuthCardProps = {
-  onRegister: (data: RegisterData) => void;
-  onSignUser: (data: LoginData) => void;
-  onGoogleSignIn: () => void;
-};
-
-export function AuthCard({
-  onRegister,
-  onSignUser,
-  onGoogleSignIn,
-}: AuthCardProps) {
-  const [isLoging, setIsLoging] = useState<boolean>(true);
-
-  const [loginEmail, setLoginEmail] = useState("");
-  const [loginPassword, setLoginPassword] = useState("");
-
-  const [registerEmail, setRegisterEmail] = useState("");
-  const [registerPassword, setRegisterPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-
-  const [showLoginPassword, setShowLoginPassword] = useState(false);
-  const [showRegisterPassword, setShowRegisterPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-
-  const [passwordError, setPasswordError] = useState("");
-
-  const handleLogin = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    onSignUser({
-      email: loginEmail,
-      password: loginPassword,
+    onRegisterUserProfile({
+      email: email.trim(),
+      name: name.trim(),
+      phoneNumber: phoneNumber.trim(),
     });
-  };
-
-  const handleRegister = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setPasswordError("");
-
-    if (registerPassword !== confirmPassword) {
-      setPasswordError("Passwords do not match.");
-      return;
-    }
-
-    onRegister({
-      email: registerEmail,
-      password: registerPassword,
-    });
-
-    setRegisterEmail("");
-    setRegisterPassword("");
-    setConfirmPassword("");
   };
 
   const inputWrapper =
     "flex items-center gap-3 rounded-xl border border-zinc-700 bg-zinc-900 px-4 transition focus-within:border-white focus-within:ring-1 focus-within:ring-white";
 
   const inputClass =
-    "w-full bg-transparent py-3 text-white outline-none placeholder:text-zinc-500";
+    "min-w-0 w-full bg-transparent py-3 text-sm text-white outline-none placeholder:text-zinc-500";
 
   const labelClass = "font-medium text-sm text-zinc-200";
 
-  const primaryButton =
-    "w-full rounded-xl bg-white py-3 font-semibold text-black transition hover:bg-zinc-200 active:scale-[0.99]";
+  const iconClass = "shrink-0 text-zinc-400";
 
-  const toggleButton =
-    "text-zinc-400 transition hover:text-white";
-
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
   return (
     <div className="grid min-h-screen bg-black text-white md:grid-cols-2">
       
-      <div className="flex min-h-screen items-center justify-center px-6 py-10 sm:px-12 lg:px-20">
+      <div className="flex min-h-screen items-center justify-center px-6 py-8 sm:px-12 lg:px-20">
         <div className="w-full max-w-md">
-          <AnimatePresence mode="wait">
-            {isLoging ? (
-              <motion.div
-                key="login"
-                className="w-full"
-                initial={{ opacity: 0, x: 30 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -30 }}
-                transition={{ duration: 0.35, ease: "easeInOut" }}
-              >
-                <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-                  Welcome back
-                </h2>
+          <div className="mb-8">
+            <div className="mb-7 flex items-center gap-3">
+              <House size={25} strokeWidth={1.8} />
 
-                <p className="mb-8 mt-2 text-sm text-zinc-400">
-                  Please enter your details to sign in.
+              <div>
+                <p className="text-sm font-semibold uppercase tracking-[0.2em]">
+                  PMS
                 </p>
-
-                <form onSubmit={handleLogin} className="flex flex-col gap-5">
-                  <div className="flex flex-col gap-2">
-                    <label className={labelClass}>Email address</label>
-
-                    <div className={inputWrapper}>
-                      <Mail size={19} className="shrink-0 text-zinc-400" />
-                      <input
-                        type="email"
-                        value={loginEmail}
-                        onChange={(e) => setLoginEmail(e.target.value)}
-                        placeholder="Enter your email"
-                        className={inputClass}
-                        autoComplete="email"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col gap-2">
-                    <label className={labelClass}>Password</label>
-
-                    <div className={inputWrapper}>
-                      <LockKeyhole
-                        size={19}
-                        className="shrink-0 text-zinc-400"
-                      />
-                      <input
-                        type={showLoginPassword ? "text" : "password"}
-                        value={loginPassword}
-                        onChange={(e) => setLoginPassword(e.target.value)}
-                        placeholder="Enter your password"
-                        className={inputClass}
-                        autoComplete="current-password"
-                        required
-                      />
-
-                      <button
-                        type="button"
-                        onClick={() => setShowLoginPassword(!showLoginPassword)}
-                        className={toggleButton}
-                        aria-label={
-                          showLoginPassword ? "Hide password" : "Show password"
-                        }
-                      >
-                        {showLoginPassword ? (
-                          <EyeOff size={19} />
-                        ) : (
-                          <Eye size={19} />
-                        )}
-                      </button>
-                    </div>
-                  </div>
-
-                  <button type="submit" className={primaryButton}>
-                    Sign in
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setIsLoging(false)}
-                    className="text-sm text-zinc-400 transition hover:text-white"
-                  >
-                    Don't have an account?{" "}
-                    <span className="font-semibold text-white">Register</span>
-                  </button>
-                </form>
-              </motion.div>
-            ) : (
-              <motion.div
-                key="register"
-                className="w-full"
-                initial={{ opacity: 0, x: -30 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 30 }}
-                transition={{ duration: 0.35, ease: "easeInOut" }}
-              >
-                <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-                  Create your account
-                </h2>
-
-                <p className="mb-8 mt-2 text-sm text-zinc-400">
-                  Set up your account and take the first step towards effortless
-                  property management.
+                <p className="mt-1 text-xs text-zinc-500">
+                  Property Management System
                 </p>
+              </div>
+            </div>
 
-                <form
-                  onSubmit={handleRegister}
-                  className="flex flex-col gap-5"
-                >
-                  <div className="flex flex-col gap-2">
-                    <label className={labelClass}>Email address</label>
+            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+              Complete your profile
+            </h2>
 
-                    <div className={inputWrapper}>
-                      <Mail size={19} className="shrink-0 text-zinc-400" />
-                      <input
-                        type="email"
-                        value={registerEmail}
-                        onChange={(e) => setRegisterEmail(e.target.value)}
-                        placeholder="Enter your email"
-                        className={inputClass}
-                        autoComplete="email"
-                        required
-                      />
-                    </div>
-                  </div>
+            <p className="mt-2 text-sm leading-6 text-zinc-400">
+              Add a few details to get your property management
+              dashboard ready.
+            </p>
+          </div>
 
-                  <div className="flex flex-col gap-2">
-                    <label className={labelClass}>Password</label>
+          <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+            
+            <div className="flex flex-col gap-2">
+              <label htmlFor="profile-name" className={labelClass}>
+                Full name
+              </label>
 
-                    <div className={inputWrapper}>
-                      <LockKeyhole
-                        size={19}
-                        className="shrink-0 text-zinc-400"
-                      />
-                      <input
-                        type={showRegisterPassword ? "text" : "password"}
-                        value={registerPassword}
-                        onChange={(e) => setRegisterPassword(e.target.value)}
-                        placeholder="Create a password"
-                        className={inputClass}
-                        autoComplete="new-password"
-                        required
-                      />
+              <div className={inputWrapper}>
+                <UserRound size={19} className={iconClass} />
 
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setShowRegisterPassword(!showRegisterPassword)
-                        }
-                        className={toggleButton}
-                        aria-label={
-                          showRegisterPassword ? "Hide password" : "Show password"
-                        }
-                      >
-                        {showRegisterPassword ? (
-                          <EyeOff size={19} />
-                        ) : (
-                          <Eye size={19} />
-                        )}
-                      </button>
-                    </div>
-                  </div>
+                <input
+                  id="profile-name"
+                  type="text"
+                  autoComplete="name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Enter your full name"
+                  className={inputClass}
+                  required
+                />
+              </div>
+            </div>
 
-                  <div className="flex flex-col gap-2">
-                    <label className={labelClass}>Confirm password</label>
+            
+            <div className="flex flex-col gap-2">
+              <label htmlFor="profile-email" className={labelClass}>
+                Email address
+              </label>
 
-                    <div className={inputWrapper}>
-                      <LockKeyhole
-                        size={19}
-                        className="shrink-0 text-zinc-400"
-                      />
-                      <input
-                        type={showConfirmPassword ? "text" : "password"}
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                        placeholder="Confirm your password"
-                        className={inputClass}
-                        autoComplete="new-password"
-                        required
-                      />
+              <div className={inputWrapper}>
+                <Mail size={19} className={iconClass} />
 
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setShowConfirmPassword(!showConfirmPassword)
-                        }
-                        className={toggleButton}
-                        aria-label={
-                          showConfirmPassword ? "Hide password" : "Show password"
-                        }
-                      >
-                        {showConfirmPassword ? (
-                          <EyeOff size={19} />
-                        ) : (
-                          <Eye size={19} />
-                        )}
-                      </button>
-                    </div>
-                  </div>
+                <input
+                  id="profile-email"
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Enter your email"
+                  className={inputClass}
+                  required
+                />
+              </div>
 
-                  {passwordError && (
-                    <p className="text-sm text-red-400">{passwordError}</p>
-                  )}
+              <p className="text-xs text-zinc-500">
+                Use the email associated with your account.
+              </p>
+            </div>
 
-                  <button type="submit" className={primaryButton}>
-                    Create account
-                  </button>
+            {/* Phone */}
+            <div className="flex flex-col gap-2">
+              <label htmlFor="profile-phone" className={labelClass}>
+                Phone number
+              </label>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPasswordError("");
-                      setIsLoging(true);
-                    }}
-                    className="text-sm text-zinc-400 transition hover:text-white"
-                  >
-                    Already have an account?{" "}
-                    <span className="font-semibold text-white">Sign in</span>
-                  </button>
-                </form>
-              </motion.div>
-            )}
-          </AnimatePresence>
+              <div className={inputWrapper}>
+                <Phone size={19} className={iconClass} />
 
-        
-          <div className="mt-7">
-            <div className="relative mb-5 flex items-center">
-              <div className="flex-grow border-t border-zinc-800" />
-              <span className="px-3 text-sm text-zinc-500">
-                Or continue with
-              </span>
-              <div className="flex-grow border-t border-zinc-800" />
+                <input
+                  id="profile-phone"
+                  type="tel"
+                  autoComplete="tel"
+                  value={phoneNumber}
+                  onChange={(e) => setPhoneNumber(e.target.value)}
+                  placeholder="e.g. +254 7XX XXX XXX"
+                  className={inputClass}
+                  required
+                />
+              </div>
             </div>
 
             <button
-              type="button"
-              onClick={onGoogleSignIn}
-              className="flex w-full items-center justify-center gap-3 rounded-xl border border-zinc-700 bg-zinc-900 py-3 font-semibold text-white transition hover:bg-zinc-800"
+              type="submit"
+              className="mt-1 flex w-full items-center justify-center gap-2 rounded-xl bg-white py-3 font-semibold text-black transition hover:bg-zinc-200 active:scale-[0.99]"
             >
-              
-              Continue with Google
+              Save profile
+              <ArrowRight size={18} />
             </button>
-          </div>
+
+            <p className="text-center text-xs leading-5 text-zinc-500">
+              Your information helps personalize your PMS dashboard.
+            </p>
+          </form>
         </div>
       </div>
 
@@ -371,6 +189,7 @@ export function AuthCard({
               <p className="text-sm font-semibold uppercase tracking-[0.2em]">
                 PMS
               </p>
+
               <p className="mt-1 text-sm text-white/70">
                 Property Management System
               </p>
@@ -383,8 +202,8 @@ export function AuthCard({
             </h2>
 
             <p className="mt-3 text-base leading-7 text-white/80">
-              Keep property records organized, track your tenants, and manage
-              your rentals from one place.
+              Keep property records organized, track your tenants,
+              and manage your rentals from one place.
             </p>
           </div>
 
