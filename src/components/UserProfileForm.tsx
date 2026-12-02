@@ -53,50 +53,34 @@ export function UserProfileForm({
   const iconClass = "shrink-0 text-zinc-500";
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-black px-4 py-8 sm:px-6">
+    <div className="min-h-screen bg-black text-white">
+      <div className="mx-auto flex min-h-screen w-full max-w-2xl flex-col justify-center px-6 py-8 sm:px-10">
+        
+        <div className="mb-8 flex items-center gap-3">
+          <House size={26} strokeWidth={1.8} />
 
-      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 shadow-2xl">
+          <div>
+            <h1 className="text-lg font-bold tracking-tight">PMS</h1>
+            <p className="text-xs text-zinc-500">
+              Property Management System
+            </p>
+          </div>
+        </div>
 
         
-        <div className="border-b border-zinc-800 px-6 py-7 sm:px-8">
-
-          <div className="mb-8 flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-black">
-              <House size={23} strokeWidth={1.8} />
-            </div>
-
-            <div>
-              <h1 className="text-lg font-bold tracking-tight text-white">
-                PMS
-              </h1>
-
-              <p className="text-xs text-zinc-500">
-                Property Management System
-              </p>
-            </div>
-          </div>
-
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-zinc-800 bg-zinc-900 text-white">
-            <UserRound size={27} strokeWidth={1.7} />
-          </div>
-
-          <h2 className="mt-5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+        <div className="mb-7">
+          <h2 className="text-3xl font-semibold tracking-tight">
             Complete your profile
           </h2>
 
-          <p className="mt-2 text-sm leading-6 text-zinc-400">
-            Let's get your account ready. Add a few details
-            before accessing your dashboard.
+          <p className="mt-2 max-w-lg text-sm leading-6 text-zinc-400">
+            Add a few details to get your property management dashboard ready.
           </p>
         </div>
 
         
-        <form
-          onSubmit={handleSubmit}
-          className="flex flex-col gap-5 px-6 py-7 sm:px-8"
-        >
-
-          {/* Full name */}
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+          
           <div className="flex flex-col gap-2">
             <label
               htmlFor="profile-name"
@@ -187,7 +171,6 @@ export function UserProfileForm({
           <p className="text-center text-xs leading-5 text-zinc-500">
             Your information helps personalize your PMS dashboard.
           </p>
-
         </form>
       </div>
     </div>
