@@ -51,12 +51,12 @@ export function UserProfileForm({
     "min-w-0 w-full bg-transparent py-3 text-sm text-white outline-none placeholder:text-zinc-500";
 
   const labelClass = "font-medium text-sm text-zinc-200";
-
   const iconClass = "shrink-0 text-zinc-400";
 
   return (
     <div className="grid min-h-screen bg-black text-white md:grid-cols-2">
-      
+
+      {/* Form section */}
       <div className="flex min-h-screen items-center justify-center px-6 py-8 sm:px-12 lg:px-20">
         <div className="w-full max-w-md">
           <div className="mb-8">
@@ -84,7 +84,6 @@ export function UserProfileForm({
           </div>
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-            
             <div className="flex flex-col gap-2">
               <label htmlFor="profile-name" className={labelClass}>
                 Full name
@@ -92,7 +91,6 @@ export function UserProfileForm({
 
               <div className={inputWrapper}>
                 <UserRound size={19} className={iconClass} />
-
                 <input
                   id="profile-name"
                   type="text"
@@ -106,7 +104,6 @@ export function UserProfileForm({
               </div>
             </div>
 
-            
             <div className="flex flex-col gap-2">
               <label htmlFor="profile-email" className={labelClass}>
                 Email address
@@ -114,7 +111,6 @@ export function UserProfileForm({
 
               <div className={inputWrapper}>
                 <Mail size={19} className={iconClass} />
-
                 <input
                   id="profile-email"
                   type="email"
@@ -132,7 +128,6 @@ export function UserProfileForm({
               </p>
             </div>
 
-            {/* Phone */}
             <div className="flex flex-col gap-2">
               <label htmlFor="profile-phone" className={labelClass}>
                 Phone number
@@ -140,7 +135,6 @@ export function UserProfileForm({
 
               <div className={inputWrapper}>
                 <Phone size={19} className={iconClass} />
-
                 <input
                   id="profile-phone"
                   type="tel"
@@ -170,47 +164,45 @@ export function UserProfileForm({
       </div>
 
       
-      <div className="relative hidden min-h-screen flex-col justify-between overflow-hidden p-8 text-white md:flex lg:p-12">
+      <div className="relative order-first flex h-56 flex-col justify-between overflow-hidden p-6 text-white sm:h-64 sm:p-8 md:order-none md:min-h-screen md:h-auto md:p-8 lg:p-12">
+
         <img
           src="/images/apartment-building.png"
           alt="Modern apartment building"
-          className="absolute inset-0 h-full w-full object-cover"
+          className="absolute inset-0 h-full w-full object-cover brightness-110"
         />
 
-        <div className="absolute inset-0 bg-black/65" />
+        <div className="absolute inset-0 bg-black/35" />
 
-        <div className="relative z-10">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/30 bg-white/10">
-              <House size={25} strokeWidth={1.8} />
-            </div>
-
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.2em]">
-                PMS
-              </p>
-
-              <p className="mt-1 text-sm text-white/70">
-                Property Management System
-              </p>
-            </div>
+        <div className="relative z-10 flex items-center gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/30 bg-black/20 backdrop-blur-sm">
+            <House size={25} strokeWidth={1.8} />
           </div>
 
-          <div className="relative z-10 max-w-md py-5">
-            <h2 className="text-3xl font-bold leading-tight lg:text-4xl">
-              Better property management starts here.
-            </h2>
-
-            <p className="mt-3 text-base leading-7 text-white/80">
-              Keep property records organized, track your tenants,
-              and manage your rentals from one place.
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.2em]">
+              PMS
+            </p>
+            <p className="mt-1 text-sm text-white/90">
+              Property Management System
             </p>
           </div>
+        </div>
 
-          <p className="relative z-10 text-sm text-white/60">
-            Simplifying the way you manage properties.
+        <div className="relative z-10 max-w-md py-5">
+          <h2 className="text-2xl font-bold leading-tight sm:text-3xl lg:text-4xl">
+            Better property management starts here.
+          </h2>
+
+          <p className="mt-3 text-sm leading-6 text-white/90 sm:text-base sm:leading-7">
+            Keep property records organized, track your tenants,
+            and manage your rentals from one place.
           </p>
         </div>
+
+        <p className="relative z-10 text-xs text-white/80 sm:text-sm">
+          Simplifying the way you manage properties.
+        </p>
       </div>
     </div>
   );
