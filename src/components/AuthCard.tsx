@@ -31,7 +31,7 @@ export function AuthCard({
   onSignUser,
   onGoogleSignIn,
 }: AuthCardProps) {
-  const [isLoging, setIsLoging] = useState<boolean>(true);
+  const [isLoging, setIsLoging] = useState(true);
 
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
@@ -75,68 +75,94 @@ export function AuthCard({
   };
 
   const inputWrapper =
-    "flex items-center gap-3 rounded-xl border border-zinc-700 bg-zinc-900 px-3 sm:px-4 transition focus-within:border-white focus-within:ring-1 focus-within:ring-white";
+    "flex items-center gap-3 rounded-xl border border-zinc-700 bg-zinc-950 px-4 transition focus-within:border-white focus-within:ring-2 focus-within:ring-white/20";
 
   const inputClass =
-    "min-w-0 w-full bg-transparent py-2.5 sm:py-3 text-sm text-white outline-none placeholder:text-zinc-500";
+    "min-w-0 w-full bg-transparent py-3 text-base text-white outline-none placeholder:text-zinc-500";
 
-  const labelClass = "font-medium text-sm text-zinc-200";
+  const labelClass = "text-sm font-medium text-zinc-200";
 
   const primaryButton =
-    "w-full rounded-xl bg-white py-2.5 sm:py-3 font-semibold text-black transition hover:bg-zinc-200 active:scale-[0.99]";
+    "w-full rounded-xl bg-white py-3 text-base font-semibold text-black transition hover:bg-zinc-200 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black";
 
   const toggleButton =
-    "shrink-0 text-zinc-400 transition hover:text-white";
+    "shrink-0 rounded-md p-1 text-zinc-400 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white";
 
   return (
-    <div className="grid min-h-screen grid-rows-[auto_1fr] bg-black text-white md:grid-cols-2 md:grid-rows-1">
+    <main className="flex min-h-[100dvh] w-full items-center justify-center bg-black px-4 py-4 sm:px-6 sm:py-6">
 
-      
-      <div className="order-2 flex min-h-0 items-start justify-center px-5 pt-4 pb-6 sm:px-10 sm:py-8 md:order-1 md:min-h-screen md:items-center md:px-12 md:py-10 lg:px-20">
-        <div className="w-full max-w-md">
+      {/* Authentication card */}
+      <section className="w-full max-w-md overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 shadow-2xl">
 
-          
-          <div className="mb-3 hidden items-center gap-3 md:mb-8 md:flex">
-            <House size={25} strokeWidth={1.8} />
+        {/* Header image */}
+        <div className="relative h-32 w-full overflow-hidden sm:h-44">
+          <img
+            src="/images/apartment-building.png"
+            alt="Modern apartment building"
+            className="absolute inset-0 h-full w-full object-cover object-center"
+          />
 
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.2em]">
-                PMS
-              </p>
-              <p className="mt-1 text-xs text-zinc-500">
-                Property Management System
-              </p>
+          <div className="absolute inset-0 bg-black/50" />
+
+          <div className="relative z-10 flex h-full flex-col justify-between p-4 sm:p-5">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/30 bg-black/30 backdrop-blur-sm">
+                <House size={21} />
+              </div>
+
+              <div>
+                <p className="text-sm font-semibold uppercase tracking-[0.2em]">
+                  PMS
+                </p>
+                <p className="text-xs text-white/80">
+                  Property Management System
+                </p>
+              </div>
             </div>
+
+            <h2 className="max-w-xs text-xl font-bold leading-tight text-white sm:text-2xl">
+              Better property management starts here.
+            </h2>
           </div>
+        </div>
+
+        {/* Form content */}
+        <div className="px-5 py-5 sm:px-8 sm:py-7">
 
           <AnimatePresence mode="wait">
             {isLoging ? (
               <motion.div
                 key="login"
-                className="w-full"
-                initial={{ opacity: 0, x: 30 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -30 }}
-                transition={{ duration: 0.35, ease: "easeInOut" }}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.25 }}
               >
-                <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+                <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
                   Welcome back
-                </h2>
+                </h1>
 
-                <p className="mb-3 mt-1 text-sm text-zinc-400 sm:mb-8">
+                <p className="mb-5 mt-1.5 text-sm text-zinc-400">
                   Please enter your details to sign in.
                 </p>
 
                 <form
                   onSubmit={handleLogin}
-                  className="flex flex-col gap-3 sm:gap-5"
+                  className="flex flex-col gap-4"
                 >
-                  <div className="flex flex-col gap-1.5">
-                    <label className={labelClass}>Email address</label>
+                  <div className="flex flex-col gap-2">
+                    <label htmlFor="login-email" className={labelClass}>
+                      Email address
+                    </label>
 
                     <div className={inputWrapper}>
-                      <Mail size={19} className="shrink-0 text-zinc-400" />
+                      <Mail
+                        size={19}
+                        className="shrink-0 text-zinc-400"
+                      />
+
                       <input
+                        id="login-email"
                         type="email"
                         value={loginEmail}
                         onChange={(e) => setLoginEmail(e.target.value)}
@@ -148,15 +174,19 @@ export function AuthCard({
                     </div>
                   </div>
 
-                  <div className="flex flex-col gap-1.5">
-                    <label className={labelClass}>Password</label>
+                  <div className="flex flex-col gap-2">
+                    <label htmlFor="login-password" className={labelClass}>
+                      Password
+                    </label>
 
                     <div className={inputWrapper}>
                       <LockKeyhole
                         size={19}
                         className="shrink-0 text-zinc-400"
                       />
+
                       <input
+                        id="login-password"
                         type={showLoginPassword ? "text" : "password"}
                         value={loginPassword}
                         onChange={(e) => setLoginPassword(e.target.value)}
@@ -189,44 +219,51 @@ export function AuthCard({
                     Sign in
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={() => setIsLoging(false)}
-                    className="text-sm text-zinc-400 transition hover:text-white"
-                  >
+                  <p className="text-center text-sm text-zinc-400">
                     Don't have an account?{" "}
-                    <span className="font-semibold text-white">Register</span>
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsLoging(false)}
+                      className="font-semibold text-white hover:underline"
+                    >
+                      Register
+                    </button>
+                  </p>
                 </form>
               </motion.div>
             ) : (
               <motion.div
                 key="register"
-                className="w-full"
-                initial={{ opacity: 0, x: -30 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 30 }}
-                transition={{ duration: 0.35, ease: "easeInOut" }}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.25 }}
               >
-                <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+                <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
                   Create your account
-                </h2>
+                </h1>
 
-                <p className="mb-3 mt-1 text-sm text-zinc-400 sm:mb-8">
-                  Set up your account and take the first step towards
-                  effortless property management.
+                <p className="mb-5 mt-1.5 text-sm text-zinc-400">
+                  Set up your account and start managing your properties.
                 </p>
 
                 <form
                   onSubmit={handleRegister}
-                  className="flex flex-col gap-3 sm:gap-5"
+                  className="flex flex-col gap-3.5"
                 >
-                  <div className="flex flex-col gap-1.5">
-                    <label className={labelClass}>Email address</label>
+                  <div className="flex flex-col gap-2">
+                    <label htmlFor="register-email" className={labelClass}>
+                      Email address
+                    </label>
 
                     <div className={inputWrapper}>
-                      <Mail size={19} className="shrink-0 text-zinc-400" />
+                      <Mail
+                        size={19}
+                        className="shrink-0 text-zinc-400"
+                      />
+
                       <input
+                        id="register-email"
                         type="email"
                         value={registerEmail}
                         onChange={(e) => setRegisterEmail(e.target.value)}
@@ -238,15 +275,19 @@ export function AuthCard({
                     </div>
                   </div>
 
-                  <div className="flex flex-col gap-1.5">
-                    <label className={labelClass}>Password</label>
+                  <div className="flex flex-col gap-2">
+                    <label htmlFor="register-password" className={labelClass}>
+                      Password
+                    </label>
 
                     <div className={inputWrapper}>
                       <LockKeyhole
                         size={19}
                         className="shrink-0 text-zinc-400"
                       />
+
                       <input
+                        id="register-password"
                         type={showRegisterPassword ? "text" : "password"}
                         value={registerPassword}
                         onChange={(e) => setRegisterPassword(e.target.value)}
@@ -275,15 +316,19 @@ export function AuthCard({
                     </div>
                   </div>
 
-                  <div className="flex flex-col gap-1.5">
-                    <label className={labelClass}>Confirm password</label>
+                  <div className="flex flex-col gap-2">
+                    <label htmlFor="confirm-password" className={labelClass}>
+                      Confirm password
+                    </label>
 
                     <div className={inputWrapper}>
                       <LockKeyhole
                         size={19}
                         className="shrink-0 text-zinc-400"
                       />
+
                       <input
+                        id="confirm-password"
                         type={showConfirmPassword ? "text" : "password"}
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
@@ -313,32 +358,36 @@ export function AuthCard({
                   </div>
 
                   {passwordError && (
-                    <p className="text-sm text-red-400">{passwordError}</p>
+                    <p className="text-sm text-red-400" role="alert">
+                      {passwordError}
+                    </p>
                   )}
 
                   <button type="submit" className={primaryButton}>
                     Create account
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPasswordError("");
-                      setIsLoging(true);
-                    }}
-                    className="text-sm text-zinc-400 transition hover:text-white"
-                  >
+                  <p className="text-center text-sm text-zinc-400">
                     Already have an account?{" "}
-                    <span className="font-semibold text-white">Sign in</span>
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPasswordError("");
+                        setIsLoging(true);
+                      }}
+                      className="font-semibold text-white hover:underline"
+                    >
+                      Sign in
+                    </button>
+                  </p>
                 </form>
               </motion.div>
             )}
           </AnimatePresence>
 
-          
-          <div className="mt-3 sm:mt-7">
-            <div className="relative mb-3 flex items-center sm:mb-5">
+          {/* Google sign-in */}
+          <div className="mt-5">
+            <div className="relative mb-4 flex items-center">
               <div className="flex-grow border-t border-zinc-800" />
               <span className="px-3 text-xs text-zinc-500 sm:text-sm">
                 Or continue with
@@ -349,7 +398,7 @@ export function AuthCard({
             <button
               type="button"
               onClick={onGoogleSignIn}
-              className="flex w-full items-center justify-center gap-3 rounded-xl border border-zinc-700 bg-zinc-900 py-2.5 font-semibold text-white transition hover:border-zinc-500 hover:bg-zinc-800 sm:py-3"
+              className="flex w-full items-center justify-center gap-3 rounded-xl border border-zinc-700 bg-zinc-900 py-3 text-base font-semibold text-white transition hover:border-zinc-500 hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -379,48 +428,7 @@ export function AuthCard({
             </button>
           </div>
         </div>
-      </div>
-
-      
-      <div className="relative order-1 flex h-28 flex-col justify-between overflow-hidden p-3 text-white sm:h-36 sm:p-6 md:order-2 md:h-auto md:min-h-screen md:p-8 lg:p-12">
-        <img
-          src="/images/apartment-building.png"
-          alt="Modern apartment building"
-          className="absolute inset-0 h-full w-full object-cover brightness-110"
-        />
-
-        <div className="absolute inset-0 bg-black/35" />
-
-        <div className="relative z-10 flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/30 bg-black/20 backdrop-blur-sm md:h-11 md:w-11">
-            <House size={22} strokeWidth={1.8} />
-          </div>
-
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] sm:text-sm">
-              PMS
-            </p>
-            <p className="mt-1 text-xs text-white/90">
-              Property Management System
-            </p>
-          </div>
-        </div>
-
-        <div className="relative z-10 max-w-md py-1 md:py-5">
-          <h2 className="text-lg font-bold leading-tight sm:text-2xl lg:text-4xl">
-            Better property management starts here.
-          </h2>
-
-          <p className="mt-2 hidden text-sm leading-6 text-white/90 sm:block sm:text-base sm:leading-7">
-            Keep property records organized, track your tenants, and manage
-            your rentals from one place.
-          </p>
-        </div>
-
-        <p className="relative z-10 hidden text-sm text-white/80 md:block">
-          Simplifying the way you manage properties.
-        </p>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }
