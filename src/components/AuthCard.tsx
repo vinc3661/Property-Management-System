@@ -75,7 +75,7 @@ export function AuthCard({
   };
 
   const inputWrapper =
-    "flex items-center gap-3 rounded-xl border border-zinc-700 bg-zinc-950 px-4 transition focus-within:border-white focus-within:ring-2 focus-within:ring-white/20";
+    "flex items-center gap-3 rounded-xl border border-zinc-700 bg-black px-4 transition focus-within:border-white focus-within:ring-2 focus-within:ring-white/20";
 
   const inputClass =
     "min-w-0 w-full bg-transparent py-3 text-base text-white outline-none placeholder:text-zinc-500";
@@ -91,30 +91,30 @@ export function AuthCard({
   return (
     <main className="flex min-h-[100dvh] w-full items-center justify-center bg-black px-4 py-4 sm:px-6 sm:py-6">
 
-      {/* Authentication card */}
-      <section className="w-full max-w-md overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 shadow-2xl">
+      {/* Single authentication card */}
+      <section className="w-full max-w-md overflow-hidden rounded-2xl border border-zinc-800 bg-black shadow-2xl">
 
-        {/* Header image */}
-        <div className="relative h-32 w-full overflow-hidden sm:h-44">
+        {/* Full building image - natural proportions, no cropping */}
+        <div className="relative w-full overflow-hidden">
           <img
             src="/images/apartment-building.png"
-            alt="Modern apartment building"
-            className="absolute inset-0 h-full w-full object-cover object-center"
+            alt="Modern apartment building with surrounding fence"
+            className="block h-auto w-full"
           />
 
-          <div className="absolute inset-0 bg-black/50" />
+          <div className="absolute inset-0 bg-black/40" />
 
-          <div className="relative z-10 flex h-full flex-col justify-between p-4 sm:p-5">
+          <div className="absolute inset-0 flex flex-col justify-between p-4 sm:p-5">
             <div className="flex items-center gap-2.5">
               <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/30 bg-black/30 backdrop-blur-sm">
                 <House size={21} />
               </div>
 
               <div>
-                <p className="text-sm font-semibold uppercase tracking-[0.2em]">
+                <p className="text-sm font-semibold uppercase tracking-[0.2em] text-white">
                   PMS
                 </p>
-                <p className="text-xs text-white/80">
+                <p className="text-xs text-white/90">
                   Property Management System
                 </p>
               </div>
@@ -126,9 +126,8 @@ export function AuthCard({
           </div>
         </div>
 
-        {/* Form content */}
+        {/* Authentication content - same card, no nested panel */}
         <div className="px-5 py-5 sm:px-8 sm:py-7">
-
           <AnimatePresence mode="wait">
             {isLoging ? (
               <motion.div
@@ -146,21 +145,14 @@ export function AuthCard({
                   Please enter your details to sign in.
                 </p>
 
-                <form
-                  onSubmit={handleLogin}
-                  className="flex flex-col gap-4"
-                >
+                <form onSubmit={handleLogin} className="flex flex-col gap-4">
                   <div className="flex flex-col gap-2">
                     <label htmlFor="login-email" className={labelClass}>
                       Email address
                     </label>
 
                     <div className={inputWrapper}>
-                      <Mail
-                        size={19}
-                        className="shrink-0 text-zinc-400"
-                      />
-
+                      <Mail size={19} className="shrink-0 text-zinc-400" />
                       <input
                         id="login-email"
                         type="email"
@@ -180,11 +172,7 @@ export function AuthCard({
                     </label>
 
                     <div className={inputWrapper}>
-                      <LockKeyhole
-                        size={19}
-                        className="shrink-0 text-zinc-400"
-                      />
-
+                      <LockKeyhole size={19} className="shrink-0 text-zinc-400" />
                       <input
                         id="login-password"
                         type={showLoginPassword ? "text" : "password"}
@@ -198,19 +186,11 @@ export function AuthCard({
 
                       <button
                         type="button"
-                        onClick={() =>
-                          setShowLoginPassword(!showLoginPassword)
-                        }
+                        onClick={() => setShowLoginPassword(!showLoginPassword)}
                         className={toggleButton}
-                        aria-label={
-                          showLoginPassword ? "Hide password" : "Show password"
-                        }
+                        aria-label={showLoginPassword ? "Hide password" : "Show password"}
                       >
-                        {showLoginPassword ? (
-                          <EyeOff size={19} />
-                        ) : (
-                          <Eye size={19} />
-                        )}
+                        {showLoginPassword ? <EyeOff size={19} /> : <Eye size={19} />}
                       </button>
                     </div>
                   </div>
@@ -247,21 +227,14 @@ export function AuthCard({
                   Set up your account and start managing your properties.
                 </p>
 
-                <form
-                  onSubmit={handleRegister}
-                  className="flex flex-col gap-3.5"
-                >
+                <form onSubmit={handleRegister} className="flex flex-col gap-3.5">
                   <div className="flex flex-col gap-2">
                     <label htmlFor="register-email" className={labelClass}>
                       Email address
                     </label>
 
                     <div className={inputWrapper}>
-                      <Mail
-                        size={19}
-                        className="shrink-0 text-zinc-400"
-                      />
-
+                      <Mail size={19} className="shrink-0 text-zinc-400" />
                       <input
                         id="register-email"
                         type="email"
@@ -281,11 +254,7 @@ export function AuthCard({
                     </label>
 
                     <div className={inputWrapper}>
-                      <LockKeyhole
-                        size={19}
-                        className="shrink-0 text-zinc-400"
-                      />
-
+                      <LockKeyhole size={19} className="shrink-0 text-zinc-400" />
                       <input
                         id="register-password"
                         type={showRegisterPassword ? "text" : "password"}
@@ -299,19 +268,11 @@ export function AuthCard({
 
                       <button
                         type="button"
-                        onClick={() =>
-                          setShowRegisterPassword(!showRegisterPassword)
-                        }
+                        onClick={() => setShowRegisterPassword(!showRegisterPassword)}
                         className={toggleButton}
-                        aria-label={
-                          showRegisterPassword ? "Hide password" : "Show password"
-                        }
+                        aria-label={showRegisterPassword ? "Hide password" : "Show password"}
                       >
-                        {showRegisterPassword ? (
-                          <EyeOff size={19} />
-                        ) : (
-                          <Eye size={19} />
-                        )}
+                        {showRegisterPassword ? <EyeOff size={19} /> : <Eye size={19} />}
                       </button>
                     </div>
                   </div>
@@ -322,11 +283,7 @@ export function AuthCard({
                     </label>
 
                     <div className={inputWrapper}>
-                      <LockKeyhole
-                        size={19}
-                        className="shrink-0 text-zinc-400"
-                      />
-
+                      <LockKeyhole size={19} className="shrink-0 text-zinc-400" />
                       <input
                         id="confirm-password"
                         type={showConfirmPassword ? "text" : "password"}
@@ -340,19 +297,11 @@ export function AuthCard({
 
                       <button
                         type="button"
-                        onClick={() =>
-                          setShowConfirmPassword(!showConfirmPassword)
-                        }
+                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                         className={toggleButton}
-                        aria-label={
-                          showConfirmPassword ? "Hide password" : "Show password"
-                        }
+                        aria-label={showConfirmPassword ? "Hide password" : "Show password"}
                       >
-                        {showConfirmPassword ? (
-                          <EyeOff size={19} />
-                        ) : (
-                          <Eye size={19} />
-                        )}
+                        {showConfirmPassword ? <EyeOff size={19} /> : <Eye size={19} />}
                       </button>
                     </div>
                   </div>
