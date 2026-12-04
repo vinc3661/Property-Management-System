@@ -5,6 +5,7 @@ import type { Property } from "../../types/Property";
 import type { Tenant } from "../../types/Tenant";
 import type { Payment } from "../../types/Payment";
 import type { PropertyTenantImport } from "../../types/propertyTenantImport";
+
 import { SearchPage } from "../searchPage";
 import { PropertyAIAssistant } from "../PropertyAIAssistant";
 import { TenantsPage } from "../tenantPage";
@@ -105,15 +106,15 @@ export function LandlordDashboard({
       description: "Manage your property caretakers.",
     },
     search: {
-  title: "Search",
-  description: "Find tenants and properties in your workspace.",
-},
+      title: "Search",
+      description: "Find tenants and properties in your workspace.",
+    },
   };
 
   const currentPage = pageDetails[activePage] ?? pageDetails.overview;
 
   return (
-    <div className="flex min-h-screen bg-black">
+    <div className="flex min-h-screen w-full max-w-full overflow-x-hidden bg-black">
       <DashboardSidebar
         activePage={activePage}
         onNavigate={setActivePage}
@@ -121,14 +122,14 @@ export function LandlordDashboard({
         role={role}
       />
 
-      <main className="min-w-0 flex-1">
+      <main className="min-w-0 flex-1 w-full">
         <DashboardHeader
           title={currentPage.title}
           description={currentPage.description}
           userName={userName}
         />
 
-        <div className="space-y-8 p-8">
+        <div className="w-full min-w-0 space-y-6 p-4 sm:space-y-8 sm:p-6 lg:p-8">
           {activePage === "overview" && (
             <>
               <OverviewCards
@@ -151,7 +152,7 @@ export function LandlordDashboard({
           )}
 
           {activePage === "tenants" && (
-            <div className="space-y-8">
+            <div className="min-w-0 space-y-6 sm:space-y-8">
               <TenantsPage
                 properties={properties}
                 tenants={tenants}
@@ -175,14 +176,16 @@ export function LandlordDashboard({
               onUpdatePaymentStatus={onUpdatePaymentStatus}
             />
           )}
-            {activePage === "search" && (
-  <SearchPage
-    properties={properties}
-    tenants={tenants}
-    onOpenTenants={() => setActivePage("tenants")}
-    onOpenProperties={() => setActivePage("properties")}
-  />
-)}
+
+          {activePage === "search" && (
+            <SearchPage
+              properties={properties}
+              tenants={tenants}
+              onOpenTenants={() => setActivePage("tenants")}
+              onOpenProperties={() => setActivePage("properties")}
+            />
+          )}
+
           {activePage === "caretakers" && role === "landlord" && (
             <CaretakersPage />
           )}
