@@ -6,6 +6,9 @@ type DashboardSidebarProps = {
   onNavigate: (page: string) => void;
   onSignOut: () => void;
   role: "landlord" | "caretaker";
+   isMobileOpen: boolean;
+  onClose: () => void;
+
 };
 
 const navigationItems = [

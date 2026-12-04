@@ -80,7 +80,7 @@ export function LandlordDashboard({
   onImportPropertiesAndTenants,
 }: LandlordDashboardProps) {
   const [activePage, setActivePage] = useState("overview");
-
+const [isMobileOpen, setIsMobileOpen] = useState(false);
   const pageDetails: Record<
     string,
     { title: string; description: string }
@@ -120,6 +120,8 @@ export function LandlordDashboard({
         onNavigate={setActivePage}
         onSignOut={onSignOut}
         role={role}
+    isMobileOpen={isMobileOpen}
+  onClose={() => setIsMobileOpen(false)}
       />
 
       <main className="min-w-0 flex-1 w-full">
@@ -127,6 +129,7 @@ export function LandlordDashboard({
           title={currentPage.title}
           description={currentPage.description}
           userName={userName}
+            onMenuClick={() => setIsMobileOpen(true)}
         />
 
         <div className="w-full min-w-0 space-y-6 p-4 sm:space-y-8 sm:p-6 lg:p-8">
