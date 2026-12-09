@@ -1,5 +1,11 @@
-@import "tailwindcss";
+
+
+
+
+
 @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
 body {
   margin: 0;
 }
@@ -40,8 +46,6 @@ body {
 .PhoneInputCountry {
   margin-right: 8px;
 }
-
-
 
 .btn {
   display: inline-flex;
