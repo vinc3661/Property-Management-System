@@ -15,17 +15,16 @@ export function DashboardHeader({
     <header className="flex min-w-0 items-center justify-between gap-3 border-b border-zinc-800 bg-black px-4 py-5 sm:px-6 lg:px-8">
       <div className="flex min-w-0 items-center gap-3">
         
-        <button
-          type="button"
-          onClick={onMenuClick}
-          aria-label="Open navigation"
-          className="flex h-10 w-10 shrink-0 flex-col items-center justify-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 lg:hidden"
-        >
-          <span className="h-0.5 w-5 bg-white" />
-          <span className="h-0.5 w-5 bg-white" />
-          <span className="h-0.5 w-5 bg-white" />
-        </button>
-
+       <button
+  type="button"
+  onClick={onMenuClick}
+  aria-label="Open navigation"
+  className="flex h-10 w-10 shrink-0 flex-col items-center justify-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 lg:hidden"
+>
+  <div className="h-0.5 w-5 shrink-0 bg-white" />
+  <div className="h-0.5 w-5 shrink-0 bg-white" />
+  <div className="h-0.5 w-5 shrink-0 bg-white" />
+</button>
         <div className="min-w-0">
           <h2 className="truncate text-xl font-bold text-white sm:text-2xl">
             {title}
