@@ -1,14 +1,11 @@
 
-import { useState } from "react";
-
 type DashboardSidebarProps = {
   activePage: string;
   onNavigate: (page: string) => void;
   onSignOut: () => void;
   role: "landlord" | "caretaker";
-   isMobileOpen: boolean;
+  isMobileOpen: boolean;
   onClose: () => void;
-
 };
 
 const navigationItems = [
@@ -25,8 +22,9 @@ export function DashboardSidebar({
   onNavigate,
   onSignOut,
   role,
+  isMobileOpen,
+  onClose,
 }: DashboardSidebarProps) {
-  const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   const visibleNavigationItems = navigationItems.filter(
     (item) => !item.landlordOnly || role === "landlord"
@@ -34,11 +32,11 @@ export function DashboardSidebar({
 
   const handleNavigate = (page: string) => {
     onNavigate(page);
-    setIsMobileOpen(false);
+    onClose();
   };
 
   const handleSignOut = () => {
-    setIsMobileOpen(false);
+    onClose();
     onSignOut();
   };
 
@@ -58,7 +56,7 @@ export function DashboardSidebar({
         {mobile && (
           <button
             type="button"
-            onClick={() => setIsMobileOpen(false)}
+            onClick={onClose}
             className="rounded-lg px-3 py-2 text-sm text-zinc-400 hover:bg-zinc-900 hover:text-white"
             aria-label="Close navigation"
           >
@@ -102,30 +100,17 @@ export function DashboardSidebar({
 
   return (
     <>
-      
-      <button
-        type="button"
-        onClick={() => setIsMobileOpen(true)}
-        aria-label="Open navigation"
-        aria-expanded={isMobileOpen}
-        className="fixed left-4 top-4 z-40 flex h-10 w-10 flex-col items-center justify-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 lg:hidden"
-      >
-        <span className="h-0.5 w-5 bg-white" />
-        <span className="h-0.5 w-5 bg-white" />
-        <span className="h-0.5 w-5 bg-white" />
-      </button>
-
-      
+      {/* Mobile backdrop */}
       {isMobileOpen && (
         <button
           type="button"
           aria-label="Close navigation"
-          onClick={() => setIsMobileOpen(false)}
+          onClick={onClose}
           className="fixed inset-0 z-40 bg-black/70 lg:hidden"
         />
       )}
 
-      
+      {/* Mobile sidebar */}
       <aside
         className={`fixed inset-y-0 left-0 z-50 flex h-dvh w-64 max-w-[85vw] flex-col border-r border-zinc-800 bg-black px-5 py-6 transition-transform duration-300 lg:hidden ${
           isMobileOpen ? "translate-x-0" : "-translate-x-full"
@@ -135,7 +120,7 @@ export function DashboardSidebar({
         {isMobileOpen && renderSidebarContent(true)}
       </aside>
 
-      
+      {/* Desktop sidebar */}
       <aside className="hidden h-screen w-64 shrink-0 flex-col border-r border-zinc-800 bg-black px-5 py-6 lg:flex">
         {renderSidebarContent()}
       </aside>
