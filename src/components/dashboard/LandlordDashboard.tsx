@@ -24,6 +24,7 @@ type LandlordDashboardProps = {
   payments: Payment[];
   role: "landlord" | "caretaker";
   userName: string;
+  isLoading: boolean;
   onSignOut: () => void;
 
   onAddTenant: (
@@ -62,12 +63,107 @@ type LandlordDashboardProps = {
   ) => Promise<void>;
 };
 
+
+function Skeleton({ className = "" }: { className?: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`animate-pulse rounded-lg bg-zinc-800/80 ${className}`}
+    />
+  );
+}
+
+
+function DashboardSkeleton({
+  activePage,
+}: {
+  activePage: string;
+}) {
+  if (activePage === "overview") {
+    return (
+      <div className="space-y-8" aria-label="Loading dashboard">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          {[1, 2, 3].map((item) => (
+            <div
+              key={item}
+              className="space-y-5 rounded-2xl border border-zinc-800 p-6"
+            >
+              <Skeleton className="h-5 w-32" />
+              <Skeleton className="h-10 w-20" />
+              <Skeleton className="h-4 w-40" />
+            </div>
+          ))}
+        </div>
+
+        <div className="space-y-5 rounded-2xl border border-zinc-800 p-6">
+          <Skeleton className="h-7 w-48" />
+          <Skeleton className="h-4 w-64 max-w-full" />
+          <Skeleton className="h-48 w-full rounded-xl" />
+        </div>
+
+        <div className="space-y-4 rounded-2xl border border-zinc-800 p-6">
+          <Skeleton className="h-6 w-48" />
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-5/6" />
+          <Skeleton className="h-4 w-4/6" />
+        </div>
+      </div>
+    );
+  }
+
+  if (activePage === "caretakers") {
+    return (
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        {[1, 2].map((item) => (
+          <div
+            key={item}
+            className="space-y-5 rounded-2xl border border-zinc-800 p-6"
+          >
+            <Skeleton className="h-6 w-36" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-10 w-32" />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  
+  return (
+    <div className="space-y-6" aria-label="Loading content">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <Skeleton className="h-9 w-40" />
+        <Skeleton className="h-10 w-32" />
+      </div>
+
+      <div className="overflow-hidden rounded-2xl border border-zinc-800 p-4 sm:p-6">
+        <div className="space-y-5">
+          {[1, 2, 3, 4, 5].map((item) => (
+            <div
+              key={item}
+              className="flex items-center gap-4 border-b border-zinc-800 pb-4 last:border-0"
+            >
+              <Skeleton className="h-10 w-10 shrink-0 rounded-full" />
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-4 w-32 max-w-full" />
+                <Skeleton className="h-3 w-48 max-w-full" />
+              </div>
+              <Skeleton className="h-7 w-20 shrink-0" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function LandlordDashboard({
   properties,
   tenants,
   payments,
   role,
   userName,
+  isLoading,
   onSignOut,
   onAddTenant,
   onDeleteTenant,
@@ -80,7 +176,8 @@ export function LandlordDashboard({
   onImportPropertiesAndTenants,
 }: LandlordDashboardProps) {
   const [activePage, setActivePage] = useState("overview");
-const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
+
   const pageDetails: Record<
     string,
     { title: string; description: string }
@@ -120,77 +217,86 @@ const [isMobileOpen, setIsMobileOpen] = useState(false);
         onNavigate={setActivePage}
         onSignOut={onSignOut}
         role={role}
-    isMobileOpen={isMobileOpen}
-  onClose={() => setIsMobileOpen(false)}
+        isMobileOpen={isMobileOpen}
+        onClose={() => setIsMobileOpen(false)}
       />
 
-      <main className="min-w-0 flex-1 w-full">
+      <main
+        className="min-w-0 w-full flex-1"
+        aria-busy={isLoading}
+      >
         <DashboardHeader
           title={currentPage.title}
           description={currentPage.description}
           userName={userName}
-            onMenuClick={() => setIsMobileOpen(true)}
+          onMenuClick={() => setIsMobileOpen(true)}
         />
 
         <div className="w-full min-w-0 space-y-6 p-4 sm:space-y-8 sm:p-6 lg:p-8">
-          {activePage === "overview" && (
+          {isLoading ? (
+            <DashboardSkeleton activePage={activePage} />
+          ) : (
             <>
-              <OverviewCards
-                properties={properties}
-                tenants={tenants}
-                payments={payments}
-              />
+              {activePage === "overview" && (
+                <>
+                  <OverviewCards
+                    properties={properties}
+                    tenants={tenants}
+                    payments={payments}
+                  />
 
-              <PropertyAIAssistant />
+                  <PropertyAIAssistant />
+                </>
+              )}
+
+              {activePage === "properties" && (
+                <PropertiesPage
+                  properties={properties}
+                  onAddProperty={onAddProperty}
+                  onDeleteProperty={onDeleteProperty}
+                  onUpdateProperty={onUpdateProperty}
+                />
+              )}
+
+              {activePage === "tenants" && (
+                <div className="min-w-0 space-y-6 sm:space-y-8">
+                  <TenantsPage
+                    properties={properties}
+                    tenants={tenants}
+                    onAddTenant={onAddTenant}
+                    onDeleteTenant={onDeleteTenant}
+                    onUpdateTenant={onUpdateTenant}
+                  />
+
+                  <TenantBulkForm
+                    onImportPropertiesAndTenants={onImportPropertiesAndTenants}
+                  />
+                </div>
+              )}
+
+              {activePage === "payments" && (
+                <PaymentsPage
+                  tenants={tenants}
+                  payments={payments}
+                  properties={properties}
+                  onRecordPayment={onRecordPayment}
+                  onUpdatePaymentStatus={onUpdatePaymentStatus}
+                />
+              )}
+
+              {activePage === "search" && (
+                <SearchPage
+                  properties={properties}
+                  tenants={tenants}
+                  onOpenTenants={() => setActivePage("tenants")}
+                  onOpenProperties={() => setActivePage("properties")}
+                />
+              )}
+
+              {activePage === "caretakers" && role === "landlord" && (
+                <CaretakersPage />
+              )}
             </>
-          )}
-
-          {activePage === "properties" && (
-            <PropertiesPage
-              properties={properties}
-              onAddProperty={onAddProperty}
-              onDeleteProperty={onDeleteProperty}
-              onUpdateProperty={onUpdateProperty}
-            />
-          )}
-
-          {activePage === "tenants" && (
-            <div className="min-w-0 space-y-6 sm:space-y-8">
-              <TenantsPage
-                properties={properties}
-                tenants={tenants}
-                onAddTenant={onAddTenant}
-                onDeleteTenant={onDeleteTenant}
-                onUpdateTenant={onUpdateTenant}
-              />
-
-              <TenantBulkForm
-                onImportPropertiesAndTenants={onImportPropertiesAndTenants}
-              />
-            </div>
-          )}
-
-          {activePage === "payments" && (
-            <PaymentsPage
-              tenants={tenants}
-              payments={payments}
-              properties={properties}
-              onRecordPayment={onRecordPayment}
-              onUpdatePaymentStatus={onUpdatePaymentStatus}
-            />
-          )}
-
-          {activePage === "search" && (
-            <SearchPage
-              properties={properties}
-              tenants={tenants}
-              onOpenTenants={() => setActivePage("tenants")}
-              onOpenProperties={() => setActivePage("properties")}
-            />
-          )}
-
-          {activePage === "caretakers" && role === "landlord" && (
-            <CaretakersPage />
           )}
         </div>
       </main>
