@@ -5,34 +5,25 @@ import {
   House,
   UserRound,
   Mail,
-  Phone,
   ArrowRight,
 } from "lucide-react";
 import type { UserProfile } from "../types/UserProfile";
 
-type UserProfileFormData = Pick<
-  UserProfile,
-  "email" | "name" | "phoneNumber"
->;
+type UserProfileFormData = Pick<UserProfile, "email" | "name">;
 
 type UserProfileFormProps = {
   onRegisterUserProfile: (data: UserProfileFormData) => void;
   initialName?: string;
   initialEmail?: string;
-  initialPhoneNumber?: string;
 };
 
 export function UserProfileForm({
   onRegisterUserProfile,
   initialEmail,
   initialName,
-  initialPhoneNumber,
 }: UserProfileFormProps) {
   const [email, setEmail] = useState(initialEmail ?? "");
   const [name, setName] = useState(initialName ?? "");
-  const [phoneNumber, setPhoneNumber] = useState(
-    initialPhoneNumber ?? ""
-  );
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -40,7 +31,6 @@ export function UserProfileForm({
     onRegisterUserProfile({
       email: email.trim(),
       name: name.trim(),
-      phoneNumber: phoneNumber.trim(),
     });
   };
 
@@ -48,15 +38,15 @@ export function UserProfileForm({
     "flex items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-900/70 px-3 transition focus-within:border-white";
 
   const inputClass =
-    "min-w-0 w-full bg-transparent py-3.5 text-sm text-white outline-none placeholder:text-zinc-500";
+    "min-w-0 w-full bg-transparent py-3 text-sm text-white outline-none placeholder:text-zinc-500";
 
   const iconClass = "shrink-0 text-zinc-500";
 
   return (
-    <div className="min-h-screen bg-black text-white">
-      <div className="mx-auto flex min-h-screen w-full max-w-2xl flex-col justify-center px-6 py-8 sm:px-10">
-        
-        <div className="mb-8 flex items-center gap-3">
+    <div className="min-h-[100dvh] w-full bg-black text-white">
+      <div className="mx-auto flex min-h-[100dvh] w-full max-w-2xl flex-col justify-center px-5 py-6 sm:px-8 sm:py-10">
+
+        <div className="mb-7 flex items-center gap-3">
           <House size={26} strokeWidth={1.8} />
 
           <div>
@@ -67,8 +57,7 @@ export function UserProfileForm({
           </div>
         </div>
 
-        
-        <div className="mb-7">
+        <div className="mb-6">
           <h2 className="text-3xl font-semibold tracking-tight">
             Complete your profile
           </h2>
@@ -78,9 +67,8 @@ export function UserProfileForm({
           </p>
         </div>
 
-        
-        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-          
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+
           <div className="flex flex-col gap-2">
             <label
               htmlFor="profile-name"
@@ -105,7 +93,6 @@ export function UserProfileForm({
             </div>
           </div>
 
-          
           <div className="flex flex-col gap-2">
             <label
               htmlFor="profile-email"
@@ -134,32 +121,6 @@ export function UserProfileForm({
             </p>
           </div>
 
-          
-          <div className="flex flex-col gap-2">
-            <label
-              htmlFor="profile-phone"
-              className="text-sm font-medium text-zinc-300"
-            >
-              Phone number
-            </label>
-
-            <div className={inputWrapper}>
-              <Phone size={18} className={iconClass} />
-
-              <input
-                id="profile-phone"
-                type="tel"
-                autoComplete="tel"
-                value={phoneNumber}
-                onChange={(e) => setPhoneNumber(e.target.value)}
-                placeholder="e.g. +254 7XX XXX XXX"
-                className={inputClass}
-                required
-              />
-            </div>
-          </div>
-
-          
           <button
             type="submit"
             className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-3.5 text-sm font-semibold text-black transition hover:bg-zinc-200 active:scale-[0.99]"
