@@ -62,7 +62,9 @@ function App() {
 
   const [authLoading, setAuthLoading] = useState(true);
   const [profileSaving, setProfileSaving] = useState(false);
-
+const [tenantsLoaded, setTenantsLoaded] = useState(false);
+const [propertiesLoaded, setPropertiesLoaded] = useState(false);
+const [paymentsLoaded, setPaymentsLoaded] = useState(false);
   const isAdmin = user?.uid === import.meta.env.VITE_ADMIN_UID;
 
   const invitationToken =
@@ -76,53 +78,57 @@ function App() {
         ? userProfile.landlordId
         : null;
 
+        const isLoading =
+  Boolean(landlordId) &&
+  (!tenantsLoaded || !propertiesLoaded || !paymentsLoaded);
+useEffect(() => {
+  setTenantsLoaded(false);
+
+  if (!landlordId) {
+    setTenants([]);
+    setTenantsLoaded(true);
+    return;
+  }
+
+  const unsubscribe = subscribeToTenants(landlordId, (tenantData) => {
+    setTenants(tenantData);
+    setTenantsLoaded(true);
+  });
+
+  return unsubscribe;
+}, [landlordId]);
+useEffect(() => {
+  setPropertiesLoaded(false);
+
+  if (!landlordId) {
+    setProperties([]);
+    setPropertiesLoaded(true);
+    return;
+  }
+
+  const unsubscribe = subscribeToProperties(landlordId, (propertyData) => {
+    setProperties(propertyData);
+    setPropertiesLoaded(true);
+  });
+
+  return unsubscribe;
+}, [landlordId]);
   useEffect(() => {
-    if (!landlordId) {
-      setTenants([]);
-      return;
-    }
+  setPaymentsLoaded(false);
 
-    const unsubscribe = subscribeToTenants(
-      landlordId,
-      (tenantData) => {
-        setTenants(tenantData);
-      }
-    );
+  if (!landlordId) {
+    setPayments([]);
+    setPaymentsLoaded(true);
+    return;
+  }
 
-    return unsubscribe;
-  }, [landlordId]);
+  const unsubscribe = subscribeToPayments(landlordId, (paymentData) => {
+    setPayments(paymentData);
+    setPaymentsLoaded(true);
+  });
 
-  useEffect(() => {
-    if (!landlordId) {
-      setProperties([]);
-      return;
-    }
-
-    const unsubscribe = subscribeToProperties(
-      landlordId,
-      (propertyData) => {
-        setProperties(propertyData);
-      }
-    );
-
-    return unsubscribe;
-  }, [landlordId]);
-
-  useEffect(() => {
-    if (!landlordId) {
-      setPayments([]);
-      return;
-    }
-
-    const unsubscribe = subscribeToPayments(
-      landlordId,
-      (paymentData) => {
-        setPayments(paymentData);
-      }
-    );
-
-    return unsubscribe;
-  }, [landlordId]);
+  return unsubscribe;
+}, [landlordId]);
 
 
   useEffect(() => {
@@ -148,7 +154,6 @@ function App() {
 
     return unsubscribe;
   }, []);
-
 
   const handleRegisterUser = async (data: RegisterData) => {
     try {
@@ -438,6 +443,7 @@ function App() {
         onUpdatePaymentStatus={handleUpdatePaymentStatus}
         onImportPropertiesAndTenants={handleImportPropertiesAndTenants}
         role={userProfile.role}
+        isLoading={isLoading}
       />
     );
   }
