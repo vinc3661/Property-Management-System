@@ -100,7 +100,7 @@ export function DashboardSidebar({
 
   return (
     <>
-      {/* Mobile backdrop */}
+      
       {isMobileOpen && (
         <button
           type="button"
@@ -110,7 +110,7 @@ export function DashboardSidebar({
         />
       )}
 
-      {/* Mobile sidebar */}
+      
       <aside
         className={`fixed inset-y-0 left-0 z-50 flex h-dvh w-64 max-w-[85vw] flex-col border-r border-zinc-800 bg-black px-5 py-6 transition-transform duration-300 lg:hidden ${
           isMobileOpen ? "translate-x-0" : "-translate-x-full"
@@ -120,7 +120,7 @@ export function DashboardSidebar({
         {isMobileOpen && renderSidebarContent(true)}
       </aside>
 
-      {/* Desktop sidebar */}
+      
       <aside className="hidden h-screen w-64 shrink-0 flex-col border-r border-zinc-800 bg-black px-5 py-6 lg:flex">
         {renderSidebarContent()}
       </aside>

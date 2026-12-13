@@ -14,12 +14,33 @@ const bucketName =
   Deno.env.get("OWNERSHIP_DOCUMENTS_BUCKET") ??
   "landlord-ownership-documents";
 
+const allowedOrigins = new Set([
+  "http://localhost:5173",
+]);
+
+const appUrl = Deno.env.get("APP_URL");
+
+if (appUrl) {
+  allowedOrigins.add(new URL(appUrl).origin);
+}
+
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "http://localhost:5173",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type",
+  "Vary": "Origin",
 };
+
+function getCorsHeaders(req: Request) {
+  const headers = new Headers(corsHeaders);
+  const origin = req.headers.get("Origin");
+
+  if (origin && allowedOrigins.has(origin)) {
+    headers.set("Access-Control-Allow-Origin", origin);
+  }
+
+  return headers;
+}
 
 export default {
   fetch: withSupabase(
@@ -28,14 +49,14 @@ export default {
 
       if (req.method === "OPTIONS") {
         return new Response("ok", {
-          headers: corsHeaders,
+          headers: getCorsHeaders(req),
         });
       }
 
       if (req.method !== "POST") {
         return Response.json(
           { error: "Method not allowed" },
-          { status: 405, headers: corsHeaders }
+          { status: 405, headers: getCorsHeaders(req) }
         );
       }
 
@@ -44,38 +65,34 @@ export default {
 
         return Response.json(
           { error: "Server configuration error" },
-          { status: 500, headers: corsHeaders }
+          { status: 500, headers: getCorsHeaders(req) }
         );
       }
 
       try {
-        
+
         const formData = await req.formData();
         const token = formData.get("firebaseIdToken");
 
         if (typeof token !== "string" || !token) {
           return Response.json(
             { error: "Firebase ID token is required" },
-            { status: 401, headers: corsHeaders }
+            { status: 401, headers: getCorsHeaders(req) }
           );
         }
 
-        
         const payload = await verifyFirebaseToken(token);
         const uid = payload.sub;
 
-        
         if (adminUid !== payload.sub) {
           return Response.json(
             { error: "Unauthorized administrator account" },
-            { status: 403, headers: corsHeaders }
+            { status: 403, headers: getCorsHeaders(req) }
           );
         }
 
-        
         const accessToken = await getFirestoreAccessToken();
 
-        
         const firestoreUrl =
           `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/applicants?pageSize=100`;
 
@@ -98,7 +115,6 @@ export default {
         const firestoreData = await firestoreResponse.json();
         const documents = firestoreData.documents ?? [];
 
-      
         const applications = await Promise.all(
           documents.map(async (document: any) => {
             const fields = document.fields ?? {};
@@ -151,7 +167,6 @@ export default {
           })
         );
 
-        
         return Response.json(
           {
             applications: applications.filter(
@@ -160,7 +175,7 @@ export default {
           },
           {
             status: 200,
-            headers: corsHeaders,
+            headers: getCorsHeaders(req),
           }
         );
 
@@ -172,7 +187,7 @@ export default {
 
         return Response.json(
           { error: "Unable to retrieve applications" },
-          { status: 500, headers: corsHeaders }
+          { status: 500, headers: getCorsHeaders(req) }
         );
       }
     }

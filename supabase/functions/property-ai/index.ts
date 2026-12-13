@@ -6,25 +6,54 @@ import { createRateLimiter } from "../_shared/rateLimit.ts";
 
 const projectId = Deno.env.get("FIREBASE_PROJECT_ID");
 
+const allowedOrigins = new Set([
+  "http://localhost:5173",
+]);
+
+const appUrl = Deno.env.get("APP_URL");
+
+if (appUrl) {
+  try {
+    allowedOrigins.add(new URL(appUrl).origin);
+  } catch {
+    console.error("Invalid APP_URL configuration");
+  }
+}
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type, x-firebase-id-token",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Vary": "Origin",
 };
 
+function getCorsHeaders(req: Request) {
+  const headers = new Headers(corsHeaders);
+  const origin = req.headers.get("Origin");
+
+  if (origin && allowedOrigins.has(origin)) {
+    headers.set("Access-Control-Allow-Origin", origin);
+  }
+
+  return headers;
+}
+
 function jsonResponse(
+  req: Request,
   body: unknown,
   init: ResponseInit = {},
 ): Response {
+  const headers = getCorsHeaders(req);
+
+  new Headers(init.headers).forEach((value, key) => {
+    headers.set(key, value);
+  });
+
+  headers.set("Content-Type", "application/json");
+
   return new Response(JSON.stringify(body), {
     ...init,
-    headers: {
-      ...corsHeaders,
-      ...Object.fromEntries(new Headers(init.headers).entries()),
-      "Content-Type": "application/json",
-    },
+    headers,
   });
 }
 
@@ -293,30 +322,21 @@ async function getFirestoreCollection(
 
 export default {
   fetch: withSupabase(
-  {
-    auth: ["publishable"],
-    cors: {
-      headers: {
-        "Access-Control-Allow-Origin": "*",
-        "Access-Control-Allow-Headers":
-          "authorization, x-client-info, apikey, content-type, x-firebase-id-token",
-        "Access-Control-Allow-Methods":
-          "GET, POST, PUT, PATCH, DELETE, OPTIONS",
-      },
+    {
+      auth: ["publishable"],
     },
-  },
-  
+
     async (req, _ctx) => {
-      
       if (req.method === "OPTIONS") {
         return new Response("ok", {
           status: 200,
-          headers: corsHeaders,
+          headers: getCorsHeaders(req),
         });
       }
 
       if (!projectId) {
         return jsonResponse(
+          req,
           { error: "Firebase project ID not configured" },
           { status: 500 },
         );
@@ -324,6 +344,7 @@ export default {
 
       if (req.method !== "POST") {
         return jsonResponse(
+          req,
           { error: "Method not allowed" },
           {
             status: 405,
@@ -338,6 +359,7 @@ export default {
         requestBody = await req.json();
       } catch {
         return jsonResponse(
+          req,
           { error: "Invalid JSON request body" },
           { status: 400 },
         );
@@ -351,6 +373,7 @@ export default {
         !requestBody.question.trim()
       ) {
         return jsonResponse(
+          req,
           { error: "A valid question is required" },
           { status: 400 },
         );
@@ -360,6 +383,7 @@ export default {
 
       if (question.length > 1000) {
         return jsonResponse(
+          req,
           { error: "Question is too long" },
           { status: 400 },
         );
@@ -375,6 +399,7 @@ export default {
         console.error("Required server secrets are missing");
 
         return jsonResponse(
+          req,
           { error: "Server configuration is incomplete" },
           { status: 500 },
         );
@@ -384,6 +409,7 @@ export default {
 
       if (!token) {
         return jsonResponse(
+          req,
           { error: "Firebase ID token was not provided" },
           { status: 401 },
         );
@@ -404,6 +430,7 @@ export default {
 
         if (typeof payload.sub !== "string" || !payload.sub) {
           return jsonResponse(
+            req,
             { error: "Invalid Firebase user identity" },
             { status: 401 },
           );
@@ -414,6 +441,7 @@ export default {
         console.error("Firebase token verification failed:", error);
 
         return jsonResponse(
+          req,
           { error: "Invalid or expired Firebase ID token" },
           { status: 401 },
         );
@@ -435,6 +463,7 @@ export default {
           typeof profileDocument.fields !== "object"
         ) {
           return jsonResponse(
+            req,
             { error: "User profile not found" },
             { status: 403 },
           );
@@ -456,6 +485,7 @@ export default {
             !assignedLandlordId
           ) {
             return jsonResponse(
+              req,
               { error: "Caretaker is not assigned to a landlord" },
               { status: 403 },
             );
@@ -472,6 +502,7 @@ export default {
             typeof landlordDocument.fields !== "object"
           ) {
             return jsonResponse(
+              req,
               { error: "Assigned landlord profile not found" },
               { status: 403 },
             );
@@ -483,6 +514,7 @@ export default {
 
           if (landlordProfile.role !== "landlord") {
             return jsonResponse(
+              req,
               { error: "Invalid landlord assignment" },
               { status: 403 },
             );
@@ -491,6 +523,7 @@ export default {
           verifiedLandlordId = assignedLandlordId;
         } else {
           return jsonResponse(
+            req,
             { error: "Unauthorized" },
             { status: 403 },
           );
@@ -509,6 +542,7 @@ export default {
           );
 
           return jsonResponse(
+            req,
             {
               error: "AI service temporarily unavailable. Please try again later.",
             },
@@ -520,6 +554,7 @@ export default {
           console.error("AI rate limiter timed out");
 
           return jsonResponse(
+            req,
             {
               error: "AI service temporarily unavailable. Please try again later.",
             },
@@ -536,6 +571,7 @@ export default {
           );
 
           return jsonResponse(
+            req,
             {
               error: "You've exceeded your AI assistant request limit. Please try again later.",
               retryAfter,
@@ -615,6 +651,7 @@ export default {
           );
 
           return jsonResponse(
+            req,
             { error: "AI assistant could not generate a response" },
             { status: 502 },
           );
@@ -658,7 +695,7 @@ export default {
           throw new Error("OpenAI returned an empty answer");
         }
 
-        return jsonResponse({
+        return jsonResponse(req, {
           success: true,
           answer,
         });
@@ -666,6 +703,7 @@ export default {
         console.error("Property AI request failed:", error);
 
         return jsonResponse(
+          req,
           { error: "Could not process the property AI request" },
           { status: 500 },
         );

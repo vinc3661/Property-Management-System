@@ -9,19 +9,39 @@ import {
 
 import { createRateLimiter } from "../_shared/rateLimit.ts";
 
+const allowedOrigins = new Set([
+  "http://localhost:5173",
+]);
+
+const configuredAppUrl = Deno.env.get("APP_URL");
+
+if (configuredAppUrl) {
+  allowedOrigins.add(new URL(configuredAppUrl).origin);
+}
+
+const appUrl = (
+  configuredAppUrl ?? "http://localhost:5173"
+).replace(/\/$/, "");
+
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "http://localhost:5173",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type",
+  "Vary": "Origin",
 };
 
-const appUrl = (
-  Deno.env.get("APP_URL") ?? "http://localhost:5173"
-).replace(/\/$/, "");
+function getCorsHeaders(req: Request) {
+  const headers = new Headers(corsHeaders);
+  const origin = req.headers.get("Origin");
+
+  if (origin && allowedOrigins.has(origin)) {
+    headers.set("Access-Control-Allow-Origin", origin);
+  }
+
+  return headers;
+}
 
 const INVITATION_EXPIRY_HOURS = 48;
-
 
 const applicationLimiter = createRateLimiter({
   limit: 5,
@@ -51,13 +71,15 @@ export default {
     { auth: ["publishable"] },
     async (req, ctx) => {
       if (req.method === "OPTIONS") {
-        return new Response("ok", { headers: corsHeaders });
+        return new Response("ok", {
+          headers: getCorsHeaders(req),
+        });
       }
 
       if (req.method !== "POST") {
         return Response.json(
           { error: "Method not allowed" },
-          { status: 405, headers: corsHeaders }
+          { status: 405, headers: getCorsHeaders(req) }
         );
       }
 
@@ -77,24 +99,23 @@ export default {
         if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
           return Response.json(
             { error: "A valid caretaker email is required" },
-            { status: 400, headers: corsHeaders }
+            { status: 400, headers: getCorsHeaders(req) }
           );
         }
 
         if (!firebaseIdToken) {
           return Response.json(
             { error: "Firebase ID token is required" },
-            { status: 401, headers: corsHeaders }
+            { status: 401, headers: getCorsHeaders(req) }
           );
         }
 
-        
         const payload = await verifyFirebaseToken(firebaseIdToken);
 
         if (payload.email_verified !== true) {
           return Response.json(
             { error: "Please verify your email before inviting caretakers" },
-            { status: 403, headers: corsHeaders }
+            { status: 403, headers: getCorsHeaders(req) }
           );
         }
 
@@ -103,11 +124,10 @@ export default {
         if (typeof landlordId !== "string" || !landlordId) {
           return Response.json(
             { error: "Could not identify the signed-in user" },
-            { status: 401, headers: corsHeaders }
+            { status: 401, headers: getCorsHeaders(req) }
           );
         }
 
-        
         const profile = await getFirestoreProfile(landlordId);
 
         const role = profile.fields?.role?.stringValue;
@@ -115,11 +135,10 @@ export default {
         if (role !== "landlord") {
           return Response.json(
             { error: "Only approved landlords can invite caretakers" },
-            { status: 403, headers: corsHeaders }
+            { status: 403, headers: getCorsHeaders(req) }
           );
         }
 
-        
         let rateLimitResult;
 
         try {
@@ -137,7 +156,7 @@ export default {
             },
             {
               status: 503,
-              headers: corsHeaders,
+              headers: getCorsHeaders(req),
             }
           );
         }
@@ -148,6 +167,9 @@ export default {
             Math.ceil((rateLimitResult.reset - Date.now()) / 1000)
           );
 
+          const headers = getCorsHeaders(req);
+          headers.set("Retry-After", String(retryAfter));
+
           return Response.json(
             {
               error: "Too many invitation requests. Please try again later.",
@@ -155,24 +177,18 @@ export default {
             },
             {
               status: 429,
-              headers: {
-                ...corsHeaders,
-                "Retry-After": String(retryAfter),
-              },
+              headers,
             }
           );
         }
 
-        
         const rawToken = generateSecureToken();
         const tokenHash = await hashToken(rawToken);
 
-      
         const expiresAt = new Date(
           Date.now() + INVITATION_EXPIRY_HOURS * 60 * 60 * 1000
         ).toISOString();
 
-        
         const { error: insertError } = await ctx.supabaseAdmin
           .from("caretaker_invitations")
           .insert({
@@ -188,11 +204,10 @@ export default {
 
           return Response.json(
             { error: "Could not create invitation" },
-            { status: 500, headers: corsHeaders }
+            { status: 500, headers: getCorsHeaders(req) }
           );
         }
 
-        
         const invitationUrl = `${appUrl}/invite/${rawToken}`;
 
         return Response.json(
@@ -202,14 +217,14 @@ export default {
             invitedEmail: email,
             expiresAt,
           },
-          { status: 201, headers: corsHeaders }
+          { status: 201, headers: getCorsHeaders(req) }
         );
       } catch (error) {
         console.error("Create invitation error:", error);
 
         return Response.json(
           { error: "Unable to create caretaker invitation" },
-          { status: 500, headers: corsHeaders }
+          { status: 500, headers: getCorsHeaders(req) }
         );
       }
     }

@@ -444,7 +444,8 @@ export async function recordPayment(
       collection(db, PAYMENT_COLLECTION),
       paymentToSave
     );
-
+console.log("Payment tenantId:", paymentToSave.tenantId);
+console.log("Expected tenantId:", "V39n0Dj42QmP30LpMVaf");
     console.log("Payment recorded successfully:", docRef.id);
 
     return {
