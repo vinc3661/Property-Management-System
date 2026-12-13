@@ -429,16 +429,16 @@ export async function recordPayment(
   paymentData: Omit<Payment, "id" | "landlordId" | "createdAt">
 ): Promise<Payment> {
   try {
-    const paymentToSave = {
-      tenantId: paymentData.tenantId,
-      landlordId,
-      houseNumber: paymentData.houseNumber,
-      amount: paymentData.amount,
-    rentMonth: paymentData.rentMonth,
-      month: paymentData.rentMonth,
-      status: "pending",
-      createdAt: serverTimestamp(),
-    };
+   const paymentToSave = {
+  tenantId: paymentData.tenantId,
+  landlordId,
+  houseNumber: paymentData.houseNumber,
+  amount: paymentData.amount,
+  paymentDate: paymentData.paymentDate,
+  month: paymentData.rentMonth,
+  status: "pending",
+  createdAt: serverTimestamp(),
+};
 
     const docRef = await addDoc(
       collection(db, PAYMENT_COLLECTION),
